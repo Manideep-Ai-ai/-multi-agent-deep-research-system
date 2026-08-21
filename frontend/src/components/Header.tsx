@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { FaCircleNodes, FaGithub, FaLinkedin, FaBars, FaXmark } from 'react-icons/fa6'
+import { FaGithub, FaLinkedin, FaBars, FaXmark } from 'react-icons/fa6'
+import MonitorIcon from './MonitorIcon'
+import ToolSettings from './ToolSettings'
 
 const NAV_LINKS = [
   { label: 'Product', href: '#hero' },
   { label: 'Research', href: '#research' },
   { label: 'How it works', href: '#how-it-works' },
+  { label: 'FAQ', href: '#faq' },
 ]
 
 const SOCIALS = [
@@ -18,8 +21,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-bg/95 backdrop-blur-sm">
       <div className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
-        <a href="#hero" className="flex items-center gap-2 font-semibold tracking-tight">
-          <FaCircleNodes className="text-accent" size={18} />
+        <a href="#hero" className="font-display flex items-center gap-2 font-semibold tracking-tight">
+          <MonitorIcon className="text-accent" size={20} />
           Atlas
         </a>
 
@@ -37,6 +40,7 @@ export default function Header() {
               <Icon size={18} />
             </a>
           ))}
+          <ToolSettings />
         </div>
 
         <button className="md:hidden text-text p-2 -m-2" onClick={() => setOpen((o) => !o)} aria-label={open ? 'close menu' : 'open menu'}>
@@ -51,12 +55,13 @@ export default function Header() {
               {link.label}
             </a>
           ))}
-          <div className="flex gap-5 pt-2 border-t border-border">
+          <div className="flex items-center gap-5 pt-2 border-t border-border">
             {SOCIALS.map(({ label, href, icon: Icon }) => (
               <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="text-text-dim p-2 -m-2">
                 <Icon size={18} />
               </a>
             ))}
+            <ToolSettings />
           </div>
         </div>
       )}

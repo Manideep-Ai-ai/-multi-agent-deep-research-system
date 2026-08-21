@@ -10,7 +10,7 @@ const STEPS = [
 export default function HowItWorks() {
   return (
     <section id="how-it-works" className="max-w-5xl mx-auto px-5 py-16">
-      <h2 className="text-2xl font-semibold mb-8">How it works</h2>
+      <h2 className="font-display text-xl font-semibold mb-8">How it works</h2>
       <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
         {STEPS.map(({ icon: Icon, title, body }, i) => (
           <div key={title} className="border border-border bg-panel rounded-xl p-5">

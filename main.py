@@ -9,13 +9,14 @@ import sys
 import time
 
 from dotenv import load_dotenv
-from crewai import Crew, Process
+from crewai import Crew, LLM, Process
 
 from agents.agents import (
     build_search_agent,
     build_retrieval_agent,
     build_critique_agent,
     build_writer_agent,
+    missing_llm_key,
 )
 from agents.tasks import build_research_tasks, build_writer_task
 from tools.search_tool import confidence_threshold, max_critique_loops
@@ -23,17 +24,19 @@ from tools.search_tool import confidence_threshold, max_critique_loops
 load_dotenv()
 
 
-def run(query: str) -> dict:
+def run(query: str, llm: LLM | None = None) -> dict:
     """Runs search -> retrieval -> critique, re-running with the critique's
     gap list as a hint if confidence is below threshold, up to max_critique_loops()
     times, then hands the best pass to the writer agent. Returns the report
     plus a real trace of what each loop's critique actually found - this is
     the confidence_threshold()/max_critique_loops() loop the code always
-    referenced but never ran."""
-    search_agent = build_search_agent()
-    retrieval_agent = build_retrieval_agent()
-    critique_agent = build_critique_agent()
-    writer_agent = build_writer_agent()
+    referenced but never ran. Pass `llm` to run this one request against a
+    visitor's own validated key instead of the server's default."""
+    agent_kwargs = {"llm": llm} if llm is not None else {}
+    search_agent = build_search_agent(**agent_kwargs)
+    retrieval_agent = build_retrieval_agent(**agent_kwargs)
+    critique_agent = build_critique_agent(**agent_kwargs)
+    writer_agent = build_writer_agent(**agent_kwargs)
 
     threshold = confidence_threshold()
     max_loops = max_critique_loops()
@@ -83,8 +86,9 @@ def main():
     parser.add_argument("--out", default=None, help="Optional path to save the report as Markdown.")
     args = parser.parse_args()
 
-    if not os.getenv("OPENAI_API_KEY"):
-        sys.exit("Missing OPENAI_API_KEY. Copy .env.example to .env and fill it in.")
+    missing = missing_llm_key()
+    if missing:
+        sys.exit(f"Missing {missing}. Copy .env.example to .env and fill it in.")
 
     start = time.time()
     result = run(args.query)

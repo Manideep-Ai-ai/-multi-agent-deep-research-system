@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FaMagnifyingGlass, FaCircleCheck, FaCircleExclamation, FaCircleQuestion } from 'react-icons/fa6'
 import { checkHealth, getResearch, startResearch, type JobStatus } from '../api'
+import { getSessionLlm, setSessionLlm } from '../sessionLlm'
 
 const EXAMPLE_QUERIES = [
   'Should we migrate from AWS ECS to Kubernetes?',
@@ -21,6 +22,10 @@ export default function ResearchSection() {
   const pollRef = useRef<number | null>(null)
 
   useEffect(() => {
+    if (getSessionLlm()) {
+      setLlmStatus('configured')
+      return
+    }
     checkHealth()
       .then((h) => setLlmStatus(h.llm_configured ? 'configured' : 'missing'))
       .catch(() => setLlmStatus('missing'))
@@ -57,8 +62,15 @@ export default function ResearchSection() {
     setError(null)
     setJob(null)
     try {
-      const started = await startResearch(query.trim())
+      const session = getSessionLlm()
+      const started = await startResearch(query.trim(), session ? { apiKey: session.apiKey, model: session.model } : null)
       setJob(started)
+      // The server may have swapped a cached model that the provider no
+      // longer serves - persist the corrected one so the next run in this
+      // session doesn't hit the same swap again.
+      if (session && started.model_used && started.model_used !== session.model) {
+        setSessionLlm({ ...session, model: started.model_used })
+      }
       if (started.status === 'running') poll(started.job_id)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'request failed')
@@ -70,13 +82,13 @@ export default function ResearchSection() {
   return (
     <section id="research" className="max-w-3xl mx-auto px-5 py-16">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-        <h2 className="text-2xl font-semibold">Ask something</h2>
-        <div className="flex items-center gap-2 font-mono text-xs text-text-dim">
-          <span className={`w-2 h-2 rounded-full ${llmStatus === 'configured' ? 'bg-accent' : llmStatus === 'missing' ? 'bg-amber' : 'bg-text-dim'}`} />
-          {llmStatus === 'configured' && 'LLM configured'}
-          {llmStatus === 'missing' && 'OPENAI_API_KEY not set on server'}
-          {llmStatus === 'checking' && 'checking…'}
-        </div>
+        <h2 className="font-display text-xl font-semibold">Ask something</h2>
+        {llmStatus === 'missing' && (
+          <div className="flex items-center gap-2 font-mono text-xs text-text-dim">
+            <span className="w-2 h-2 rounded-full bg-amber" />
+            No server key set — <a href="#" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLButtonElement>('[aria-label="Tool settings"]')?.click() }} className="underline hover:text-text">add your own</a>
+          </div>
+        )}
       </div>
 
       <div className="border border-border bg-panel rounded-xl p-6">
@@ -114,6 +126,16 @@ export default function ResearchSection() {
 
       {job && (
         <div className="mt-6 space-y-4">
+          {job.requested_model && job.model_used && job.requested_model !== job.model_used && (
+            <div className="border border-amber/30 bg-panel rounded-xl p-4 text-xs text-text-dim flex items-start gap-2">
+              <FaCircleQuestion className="text-amber mt-0.5 shrink-0" size={13} />
+              <span>
+                <span className="font-mono text-text-dim/80">{job.requested_model}</span> was no longer available
+                from your key's provider, so this run used <span className="font-mono text-text">{job.model_used}</span> instead.
+              </span>
+            </div>
+          )}
+
           {job.status === 'running' && (
             <div className="border border-border bg-panel rounded-xl p-6 flex items-center gap-3 text-text-dim">
               <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />

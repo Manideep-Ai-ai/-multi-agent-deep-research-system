@@ -24,7 +24,7 @@
   --color-text-dim: var(--color-text-dim);
   --color-amber: var(--color-amber);
   --color-red: var(--color-red);
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-display: 'Unbounded', 'Space Grotesk', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
