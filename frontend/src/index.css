@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+:root {
+  --color-bg: #0d0d14;
+  --color-panel: #16161f;
+  --color-panel-raised: #1e1e2a;
+  --color-border: #2c2c3a;
+  --color-accent: #6c5ce7;
+  --color-accent-dim: #5546c4;
+  --color-text: #f2f1f7;
+  --color-text-dim: #9391a8;
+  --color-amber: #e8b339;
+  --color-red: #e2503a;
+}
+
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-panel: var(--color-panel);
+  --color-panel-raised: var(--color-panel-raised);
+  --color-border: var(--color-border);
+  --color-accent: var(--color-accent);
+  --color-accent-dim: var(--color-accent-dim);
+  --color-text: var(--color-text);
+  --color-text-dim: var(--color-text-dim);
+  --color-amber: var(--color-amber);
+  --color-red: var(--color-red);
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #ffffff;
+}
